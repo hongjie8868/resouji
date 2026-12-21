@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="汇集抖音、微博、哔哩哔哩、知乎、快手和 X 热搜榜。查询近 90 天的上榜记录，按日期查榜，收藏和导出热点。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'self'">
+  <meta name="color-scheme" content="light dark">
+  <title>热搜集 · 全网热搜榜</title>
+  <link rel="icon" href="./brand.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="shell header-row">
+    <a class="brand" href="#live"><img src="./brand.svg" width="36" height="36" alt="">热搜集</a>
+    <nav aria-label="主导航">
+      <a href="#live" data-section="live">实时热榜</a>
+      <a href="#history" data-section="history">历史查询</a>
+      <a href="#saved" data-section="saved">我的收藏</a>
+    </nav>
+    <div class="tools">
+      <button aria-label="查看每日存档" id="date" class="date"></button>
+      <button class="icon-btn" id="theme" aria-label="切换夜间模式"></button>
+      <button class="icon-btn" id="info" title="数据说明" aria-label="数据说明"></button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" id="hero">
+    <div class="hero-copy">
+      <div class="headline"><h1>全网热搜榜</h1><span id="status"></span></div>
+      <form id="search" role="search">
+        <label class="entry"><span id="mag"></span><input id="keyword" type="search" aria-label="关键词" required maxlength="80" autocomplete="off" placeholder="输入关键词，查询历史上榜记录"></label>
+        <label class="picker"><select id="platform" aria-label="查询平台"></select></label>
+        <label class="picker"><select id="period" aria-label="查询时间范围"><option value="90">近 90 天</option><option value="30">近 30 天</option><option value="7">近 7 天</option></select></label>
+        <button class="primary" type="submit">查历史</button>
+      </form>
+      <div class="examples" id="examples"></div>
+    </div>
+  </section>
+  <div id="content" aria-live="polite"><div class="placeholder">正在加载热榜…</div></div>
+  <noscript>请启用 JavaScript 查看热榜与历史记录。</noscript>
+</main>
+<footer class="shell"><span>热搜集 · 北京时间 UTC+8</span><button data-action="info">数据来源与说明</button></footer>
+<dialog id="dialog" aria-labelledby="modal-heading"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+name: Refresh public hot lists
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['snapshots/**', 'README.md']
+  schedule:
+    - cron: '3,18,33,48 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: resouji-pages
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Collect and build
+        env:
+          SITE_URL: https://hongjie8868.github.io/resouji/
+        run: python3 publish.py
+      - name: Save daily snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A snapshots
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive public daily rankings"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v5
