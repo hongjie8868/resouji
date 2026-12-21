@@ -235,6 +235,28 @@ function resultsTable(q) {
     ${visible.length<display.length?`<button data-action="more" class="more">加载更多（${visible.length}/${display.length}）${icon('down',15)}</button>`:''}
     </section>`;
 }
+function trend(mode) {
+  const heat=mode==='heat';
+  const values=new Map();
+  if(heat) {
+    for(const r of display) {
+      const day=r.at.slice(0,10);
+      if(r.heat!==null) values.set(day,Math.max(r.heat,values.get(day)||0));
+    }
+  }
+  const bars=[...document.querySelectorAll('.bar')];
+  const numbers=bars.map(b=>heat?values.get(b.dataset.day):Number(b.dataset.count));
+  const max=Math.max(1,...numbers.map(n=>n||0));
+  bars.forEach((bar,i)=>{
+    const n=numbers[i];
+    const missing=bar.disabled || n==null;
+    bar.classList.toggle('gap',missing);
+    bar.title=bar.dataset.day+' · '+(bar.disabled?'无存档':missing?'暂无热度':heat?fmtNum(n):n+' 条');
+    bar.firstChild.style.height=(n?Math.max(6,n/max*100):3)+'%';
+  });
+  document.querySelectorAll('[data-metric]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.metric===mode)));
+  $('#bar-hint').textContent=heat?'各平台热度口径不同':'点选日期查榜';
+}
 function historyResults() {
   const {board,q,days}=current;
   const match=q.toLowerCase();
@@ -263,8 +285,8 @@ function historyResults() {
   const summary=[['命中词条',display.length+' 条'],['上榜天数',daysHit.length+' 天'],['最高排名',best?'第 '+best+' 名':'—'],['最高热度',fmtNum(most)],['最早上榜',dateLabel(daysHit[0][0])],['最近上榜',dateLabel(daysHit.at(-1)[0])]];
   return top+`<section class="card summary">
       <div class="metrics">${summary.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
-      <div class="trend-label">每日命中词条数<span id="bar-hint">选择日期查看当日榜单</span></div>
-      <div class="chart">${dates.map(([d,n])=>`<button class="bar ${n===null?'gap':''}" data-action="day" data-day="${d}" title="${d} · ${n===null?'无存档':n+' 条'}" ${n===null?'disabled':''}><span style="height:${n?Math.max(6,n/max*100):3}%"></span></button>`).join('')}</div>
+      <div class="trend-label"><div class="metric-switch"><button data-action="trend" data-metric="count" aria-pressed="true">每日词条</button><button data-action="trend" data-metric="heat" aria-pressed="false">最高热度</button></div><span id="bar-hint">点选日期查榜</span></div>
+      <div class="chart">${dates.map(([d,n])=>`<button class="bar ${n===null?'gap':''}" data-action="day" data-count="${n??0}" data-day="${d}" title="${d} · ${n===null?'无存档':n+' 条'}" ${n===null?'disabled':''}><span style="height:${n?Math.max(6,n/max*100):3}%"></span></button>`).join('')}</div>
       <div class="axis"><span>${dates[0][0]}</span><span>${dates.at(-1)[0]}</span></div>
     </section>`+info+resultsTable(q);
 }
@@ -376,6 +398,7 @@ function handleClick(e) {
   switch(btn.dataset.action) {
     case 'try': $('#keyword').value=btn.dataset.q; $('#search').requestSubmit();break;
     case 'save': toggleSave(btn);break;
+    case 'trend': trend(btn.dataset.metric);break;
     case 'day': toArchive(btn.dataset.day);break;
     case 'export': {
       const menu=$('#export-menu');

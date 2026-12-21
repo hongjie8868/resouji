@@ -306,3 +306,10 @@ dialog::backdrop {background:#111a2e60;backdrop-filter:blur(3px)}
   .source-row {font-size:12px}
 }
 @media(prefers-reduced-motion:reduce) {*{transition:none!important;animation:none!important}}
+.metric-switch {display:inline-flex;align-items:center;padding:3px;border-radius:9px;background:var(--soft)}
+.metric-switch button {font-weight:500;color:var(--secondary);padding:4px 11px;font-size:13px;border-radius:6px}
+.metric-switch [aria-pressed=true] {color:var(--accent);background:var(--paper);box-shadow:0 1px 3px #0001}
+@media(max-width:430px) {
+  .metric-switch button {font-size:12px;padding:4px 6px}
+  #bar-hint {font-size:11px}
+}

@@ -8,7 +8,7 @@ from pathlib import Path
 import shutil
 
 from archive import merge
-from sources import BOARDS, collect, now, read
+from sources import BOARDS, collect, daily_due, now, read
 
 BASE = Path(__file__).resolve().parent
 SITE = BASE / '_site'
@@ -41,9 +41,7 @@ def build(offline=False):
                 merge(archive, latest, previous, today)
             except Exception as e:
                 print('Previous deployment not available:', type(e).__name__)
-        last_daily = (current - dt.timedelta(hours=12)).date().isoformat()
-        need = [k for k in BOARDS if latest.get(k, {}).get('at', '')[:10] < last_daily]
-        merge(archive, latest, collect(need), today)
+        merge(archive, latest, collect(daily_due(latest, current)), today)
         # Keep one file per day. Save an early safety copy and refine it around noon.
         for day in [today - dt.timedelta(days=1), today]:
             key = day.isoformat()

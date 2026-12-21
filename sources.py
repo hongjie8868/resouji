@@ -22,7 +22,7 @@ def read(url, referer=None, raw=False):
         headers['User-Agent'] = 'Mozilla/5.0 (compatible; Rebangji/1.0; public trend reader)'
     if referer:
         headers['Referer'] = referer
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=13) as response:
+    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=24 if 'kuaishou.com/' in url else 13) as response:
         text = response.read(4_000_000).decode('utf-8')
     return text if raw else json.loads(text)
 
@@ -47,7 +47,12 @@ def snapshot(board, rows, source='direct', at=None):
     if len(rows) < 3:
         raise ValueError('incomplete list')
     seen = set()
-    rows = [r for r in rows if not (r[1] in seen or seen.add(r[1]))]
+    unique = []
+    for row in rows:
+        if row[1] not in seen:
+            seen.add(row[1])
+            unique.append(row)
+    rows = unique
     return dict(id=board, at=(at or now()).astimezone(TZ).isoformat(timespec='seconds'),
                 source=source, items=rows)
 
@@ -125,6 +130,12 @@ def daily(board, data):
     return snapshot(board, rows, 'daily', stamp)
 
 
+def daily_due(latest, current):
+    day = (current - dt.timedelta(hours=12)).date()
+    boundary = day.isoformat() + 'T12:00:00'
+    return [b for b in BOARDS if latest.get(b, {}).get('at', '') < boundary]
+
+
 def collect(allow_daily=None):
     latest = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -134,7 +145,7 @@ def collect(allow_daily=None):
             try:
                 latest[b] = job.result()
             except Exception as e:
-                print('primary', b, type(e).__name__, getattr(e, 'code', ''), flush=True)
+                print('primary', b, type(e).__name__, getattr(e, 'code', ''), type(getattr(e, 'reason', e)).__name__, flush=True)
     if 'douyin' not in latest or 'weibo' not in latest:
         try:
             solar = read('https://solarhell.github.io/hot-search-crawler/latest.json')
